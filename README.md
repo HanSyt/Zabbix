@@ -18,3 +18,7 @@ Be aware that if you run Zabbix in a docker container, that docker host should b
 
 # Fronius DataLogger IG-TL4.0
 Reads data from the dataloggers api and returns current, daily, yearly and all time Solar Energy harvested by the Fronius Inverter
+
+# HomeWizard
+These template have their own repo at:
+https://github.com/HanSyt/HomeWizard 
