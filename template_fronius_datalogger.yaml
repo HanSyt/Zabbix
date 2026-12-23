@@ -1,0 +1,111 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 3dcd5bbe90534f9e8eb5c2d53756af63
+      name: Templates/Power
+  templates:
+    - uuid: fc4925321e8d49f5bf5e255f9963a483
+      template: 'Fronius Datalogger'
+      name: 'Fronius Datalogger'
+      description: 'reads the Fronius datalogger'
+      groups:
+        - name: Templates/Power
+      items:
+        - uuid: ebeadc8568c94a288a18684a5c451b07
+          name: 'Daily Harvest (DAY_ENERGY)'
+          type: DEPENDENT
+          key: fronius.day_energy
+          delay: '0'
+          value_type: FLOAT
+          units: Wh
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.Body.Data.DAY_ENERGY.Values["1"]'
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: fronius.solar_api.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: ab33e89d4cd84941a8ab482ac751c2ef
+          name: 'Solar Current Power'
+          type: DEPENDENT
+          key: fronius.pac
+          delay: '0'
+          value_type: FLOAT
+          units: W
+          description: 'Gets The Fronius Current Power'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.Body.Data.PAC.Values["1"]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          master_item:
+            key: fronius.solar_api.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: 68a9ebcb976a44ad9f9b4d91b1af372c
+          name: 'Fronius Solar API Raw'
+          type: HTTP_AGENT
+          key: fronius.solar_api.raw
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          url: 'http://{HOST.IP}/solar_api/GetInverterRealtimeData.cgi?Scope=System'
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: 42512e6d5fe9410090edc500f8ee4e6c
+          name: 'Solar Total Energy'
+          type: DEPENDENT
+          key: fronius.total_energy
+          delay: '0'
+          value_type: FLOAT
+          units: Wh
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.Body.Data.TOTAL_ENERGY.Values["1"]'
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: fronius.solar_api.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: 2b5bcadf7a644a2d8cf5351e9cf67c3d
+          name: 'Yearly Harvest (YEAR_ENERGY)'
+          type: DEPENDENT
+          key: fronius.year_energy
+          delay: '0'
+          value_type: FLOAT
+          units: Wh
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.Body.Data.YEAR_ENERGY.Values["1"]'
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: fronius.solar_api.raw
+          tags:
+            - tag: scope
+              value: solar
+  graphs:
+    - uuid: de0edf22b2c047ab8ef179ce649ecc6c
+      name: 'Solar Power & Day Energy'
+      ymin_type_1: FIXED
+      graph_items:
+        - drawtype: FILLED_REGION
+          color: FFFF00
+          item:
+            host: 'Fronius Datalogger'
+            key: fronius.pac
+        - sortorder: '1'
+          color: 0040FF
+          yaxisside: RIGHT
+          calc_fnc: MAX
+          item:
+            host: 'Fronius Datalogger'
+            key: fronius.day_energy
