@@ -1,0 +1,42 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 3dcd5bbe90534f9e8eb5c2d53756af63
+      name: Templates/Power
+  templates:
+    - uuid: b1c142a12eb34b3db112328489135a85
+      template: Canary_tmpl
+      name: Canary_tmpl
+      description: |
+        Used for a host called Canary that will activate the shutdown of Linux machines through action menu. 
+        This host needs a group Kanarie in which about 5 other hosts are placed. When all hosts are unavailable, probably your grid is offline (no power supply).
+        
+        Used with a dumb UPS
+      groups:
+        - name: Templates/Power
+      items:
+        - uuid: e27d0d9570104bd08b9db790234815b5
+          name: 'Canary Devices Online'
+          type: CALCULATED
+          key: kanarie.online.count
+          params: 'sum(last_foreach(/*/icmpping?[group="Kanarie"]))'
+          description: |
+            Check if main power is available by considering 5 devices unreachable not on a UPS.
+            Purpose bring down Servers on non-smart UPS
+          valuemap:
+            name: 'Grid Available'
+          triggers:
+            - uuid: a497234bd01e4759b836d91379b218be
+              expression: 'max(/Canary_tmpl/kanarie.online.count,20m)=0'
+              name: 'Main Power missing, all Canary devices are offline for 20m'
+      valuemaps:
+        - uuid: 0699cbe7c7a44d0c8f655da371ff7646
+          name: 'Grid Available'
+          mappings:
+            - type: GREATER_OR_EQUAL
+              value: '2'
+              newvalue: OK
+            - value: '1'
+              newvalue: WARN
+            - value: '0'
+              newvalue: DOWN

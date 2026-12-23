@@ -1,0 +1,144 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 36bff6c29af64692839d077febfc7079
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 2b3291d40ad3497f96f70cf8ac982954
+      template: 'Omada Patches by SNMP'
+      name: 'Omada Patches by SNMP'
+      templates:
+        - name: 'Linux by SNMP'
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: 8ec886949f9b48e8aeafa3a3092c5c21
+          name: 'System uptime'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.2.1.1.3.0
+          key: 'omada.hw.uptime[hrSystemUptime.0]'
+          delay: 30s
+          trends: '0'
+          units: uptime
+          description: |
+            MIB: HOST-RESOURCES-MIB
+            The amount of time since this host was last initialized. Note that this is different from sysUpTime in the SNMPv2-MIB [RFC1907] because sysUpTime is the uptime of the network management portion of the system.
+          preprocessing:
+            - type: CHECK_NOT_SUPPORTED
+              parameters:
+                - '-1'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 34b2f476aafb4c79b9c139ee0466d138
+          name: 'Uptime (network)'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.2.1.1.3.0
+          key: 'omada.net.uptime[hrSystemUptime.0]'
+          delay: 30s
+          trends: '0'
+          units: uptime
+          description: Assuming
+          preprocessing:
+            - type: CHECK_NOT_SUPPORTED
+              parameters:
+                - '-1'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 47d7e4b1112a47f2b283341955b6bf10
+              expression: 'last(/Omada Patches by SNMP/omada.net.uptime[hrSystemUptime.0])>0 and last(/Omada Patches by SNMP/omada.net.uptime[hrSystemUptime.0])<10m'
+              name: 'Omada: Host has been restarted'
+              event_name: 'Omada: Host {HOST.NAME} has been restarted'
+              priority: WARNING
+              dependencies:
+                - name: 'Linux: No SNMP data collection'
+                  expression: 'max(/Omada Patches by SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: 0d94ad78a4f945508bf08a94567c2c0a
+          name: 'System object ID'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.1.2.0]'
+          key: 'omada.system.objectid[sysObjectID.0]'
+          delay: 15m
+          value_type: CHAR
+          trends: '0'
+          description: 'Custom value'
+          inventory_link: OS_SHORT
+          valuemap:
+            name: 'System Object ID'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 12h
+          tags:
+            - tag: component
+              value: system
+        - uuid: 8cd47047d2954c13bd6fffcd946f8b6e
+          name: 'Load average (1m avg)'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.4.1.2021.10.1.3.1
+          key: 'system.cpu.load[percpu,avg1]'
+          value_type: FLOAT
+        - uuid: 5b7ae355074f40c6954aba424fefa604
+          name: 'Load average (5m avg)'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.4.1.2021.10.1.3.2
+          key: 'system.cpu.load[percpu,avg5]'
+          value_type: FLOAT
+        - uuid: f65244d94f7f4417b0dbf4fb74feb42b
+          name: 'Load average (15m avg)'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.4.1.2021.10.1.3.3
+          key: 'system.cpu.load[percpu,avg15]'
+          value_type: FLOAT
+        - uuid: f4b0481c3003473e829a560b515f6a20
+          name: 'CPU utilization'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.4.1.2021.11.11.0
+          key: system.cpu.util
+          value_type: FLOAT
+          units: '%'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - 'return 100 - value;'
+        - uuid: 4bfb061865b84b27b666f9b119fc8e5b
+          name: 'Available memory in %'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.4.1.2021.4.6.0
+          key: vm.memory.util
+          value_type: FLOAT
+          units: '%'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - 'return Math.round((1 - (value / 254128)) * 1000) / 10;'
+      macros:
+        - macro: '{$NET.IF.IFNAME.NOT_MATCHES}'
+          value: '(^Software Loopback Interface|^NULL[0-9.]*$|^[Ll]o[0-9.]*$|^[Ss]ystem$|^Nu[0-9.]*$|^veth[0-9a-z]+$|docker[0-9]+|br-[a-z0-9]{12}|.*lo$|.*inf(\.[0-9]+)?$)'
+          description: 'Filter out loopbacks, nulls, docker veth links and docker0 bridge by default'
+      valuemaps:
+        - uuid: 9704381d338843e99ad62c642dbacb25
+          name: 'System Object ID'
+          mappings:
+            - value: .1.3.6.1.4.1.8072.3.2.10
+              newvalue: 'TP-Link Omada / Linux'
+            - value: .1.3.6.1.4.1.11863.10.1
+              newvalue: 'TP-Link Omada EAP'
+            - type: REGEXP
+              value: ^\.1\.3\.6\.1\.4\.1\.11863\.1(\.|$)
+              newvalue: 'TP-Link Managed Switch'

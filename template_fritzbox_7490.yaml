@@ -1,0 +1,107 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 36bff6c29af64692839d077febfc7079
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 0e8799d2505d41ae9a77fd53622f512e
+      template: Fritzbox7490
+      name: Fritzbox7490
+      description: 'Fritzbox additions'
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: 5a6b73d7c51947db81aa8422515e4a06
+          name: 'Wan External IP'
+          type: HTTP_AGENT
+          key: fritzbox.wan.ip
+          value_type: TEXT
+          trends: '0'
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewExternalIPAddress''])'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          url: 'http://{HOST.IP}:49000/igdupnp/control/WANIPConn1'
+          posts: |
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
+              <s:Body>
+                <u:GetExternalIPAddress xmlns:u="urn:schemas-upnp-org:service:WANIPConnection:1" />
+              </s:Body>
+            </s:Envelope>
+          headers:
+            - name: Content-Type
+              value: 'text/xml; charset="utf-8"'
+            - name: SOAPAction
+              value: '"urn:schemas-upnp-org:service:WANIPConnection:1#GetExternalIPAddress"'
+          request_method: POST
+        - uuid: f8af0ebdec7e42cb99035d700954f8c4
+          name: 'Wan Download Snelheid'
+          type: HTTP_AGENT
+          key: fritzbox.wan.rx
+          units: bps
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'number(//*[local-name()=''NewByteReceiveRate''])'
+            - type: MULTIPLIER
+              parameters:
+                - '8'
+          url: 'http://{HOST.IP}:49000/igdupnp/control/WANCommonIFC1'
+          posts: |
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
+              <s:Body>
+                <u:GetAddonInfos xmlns:u="urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1" />
+              </s:Body>
+            </s:Envelope>
+          headers:
+            - name: Content-Type
+              value: 'text/xml; charset="utf-8"'
+            - name: SOAPAction
+              value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"'
+          request_method: POST
+        - uuid: c26e6e805c45491192d47704b5d365fa
+          name: 'Wan Upload Snelheid'
+          type: HTTP_AGENT
+          key: fritzbox.wan.tx
+          units: bps
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'number(//*[local-name()=''NewByteSendRate''])'
+            - type: MULTIPLIER
+              parameters:
+                - '8'
+          url: 'http://{HOST.IP}:49000/igdupnp/control/WANCommonIFC1'
+          posts: |
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
+              <s:Body>
+                <u:GetAddonInfos xmlns:u="urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1" />
+              </s:Body>
+            </s:Envelope>
+          headers:
+            - name: Content-Type
+              value: 'text/xml; charset="utf-8"'
+            - name: SOAPAction
+              value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"'
+          request_method: POST
+  graphs:
+    - uuid: c04bc419eabd435298ce3f7a5369088b
+      name: 'Wan Upload and Download'
+      graph_items:
+        - color: 199C0D
+          calc_fnc: ALL
+          item:
+            host: Fritzbox7490
+            key: fritzbox.wan.rx
+        - sortorder: '1'
+          color: 4000FF
+          calc_fnc: ALL
+          item:
+            host: Fritzbox7490
+            key: fritzbox.wan.tx
