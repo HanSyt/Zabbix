@@ -17,7 +17,11 @@ ALERTS/Actions/Trigger Actions;
 Be aware that if you run Zabbix in a docker container, that docker host should be shutdown last!
 
 # Fronius DataLogger IG-TL4.0
-Reads data from the dataloggers api and returns current, daily, yearly and all time Solar Energy harvested by the Fronius Inverter
+Reads data from the dataloggers api and returns current, daily, yearly and all time Solar Energy harvested by the Fronius Inverter.
+Be aware, the template assumes your Inverter is unit [1]. Eventually change the unit number in the template at the items Preprocessing.
+
+<img width="1047" height="308" alt="image" src="https://github.com/user-attachments/assets/81585fb5-17e0-4995-b3af-7face6135c3e" />
+
 
 # HomeWizard
 These template have their own repo at:
