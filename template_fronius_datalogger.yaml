@@ -38,6 +38,25 @@ zabbix_export:
           tags:
             - tag: scope
               value: solar
+        - uuid: c1f3e4bb86d44fb0a606ad27507f9950
+          name: 'Solar Inverter Error Code'
+          type: DEPENDENT
+          key: fronius.error
+          delay: '0'
+          trends: '0'
+          valuemap:
+            name: 'Fronius Error Code'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.DeviceStatus.ErrorCode
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '307'
+          master_item:
+            key: fronius.solar_master.raw
+          tags:
+            - tag: scope
+              value: solar
         - uuid: 023ab999ab3f456299cfbddf77883f70
           name: 'Fronius AC Frequency'
           type: DEPENDENT
@@ -134,6 +153,25 @@ zabbix_export:
           tags:
             - tag: scope
               value: solar
+        - uuid: eba715862ead40f2bf35458e8c57053f
+          name: 'Solar Inverter Status'
+          type: DEPENDENT
+          key: fronius.status
+          delay: '0'
+          trends: '0'
+          valuemap:
+            name: 'Fronius Status Code'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.DeviceStatus.StatusCode
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '3'
+          master_item:
+            key: fronius.solar_master.raw
+          tags:
+            - tag: scope
+              value: solar
         - uuid: 42512e6d5fe9410090edc500f8ee4e6c
           name: 'Solar Total Energy'
           type: DEPENDENT
@@ -207,6 +245,75 @@ zabbix_export:
       tags:
         - tag: scope
           value: solar
+      valuemaps:
+        - uuid: bb54565b97cd46b3a995c35c273423b1
+          name: 'Fronius Error Code'
+          mappings:
+            - value: '0'
+              newvalue: 'No Error'
+            - value: '102'
+              newvalue: 'AC Voltage Too High'
+            - value: '103'
+              newvalue: 'AC Voltage Too Low'
+            - value: '105'
+              newvalue: 'AC Frequency Too High'
+            - value: '106'
+              newvalue: 'AC Frequency Too Low'
+            - value: '107'
+              newvalue: 'AC Grid Outside Limits'
+            - value: '108'
+              newvalue: 'Islanding Detected'
+            - value: '112'
+              newvalue: 'RCMU / Residual Current Error'
+            - value: '301'
+              newvalue: 'Overcurrent (AC)'
+            - value: '302'
+              newvalue: 'Overcurrent (DC)'
+            - value: '303'
+              newvalue: 'DC/DC Overtemperature'
+            - value: '304'
+              newvalue: 'DC/AC Overtemperature'
+            - value: '305'
+              newvalue: 'No Feed-In Possible'
+            - value: '306'
+              newvalue: 'Power Low (Twilight / Cloud)'
+            - value: '307'
+              newvalue: 'DC Voltage Low (Night / Twilight)'
+            - value: '308'
+              newvalue: 'Intermediate Circuit Voltage Too High'
+            - value: '401'
+              newvalue: 'Communication Error (Power Stage)'
+            - value: '406'
+              newvalue: 'AC Temp Sensor Faulty'
+            - value: '407'
+              newvalue: 'DC Temp Sensor Faulty'
+            - value: '502'
+              newvalue: 'Insulation Fault (PV Array)'
+            - value: '509'
+              newvalue: 'No Feed-In for 24h'
+        - uuid: 36b42f125caf45eb84f2dc2fdf40d8f5
+          name: 'Fronius Status Code'
+          mappings:
+            - value: '0'
+              newvalue: Inti
+            - value: '1'
+              newvalue: 'Wait for Grid'
+            - value: '2'
+              newvalue: Startup
+            - value: '3'
+              newvalue: 'Off'
+            - value: '5'
+              newvalue: Startup
+            - value: '6'
+              newvalue: Startup
+            - value: '7'
+              newvalue: Running
+            - value: '8'
+              newvalue: 'Night/Low DC'
+            - value: '9'
+              newvalue: Bootloading
+            - value: '10'
+              newvalue: Error
   graphs:
     - uuid: b02828c6cdc54746bc623f69d17478c1
       name: 'Solar DC Voltage & Current'
