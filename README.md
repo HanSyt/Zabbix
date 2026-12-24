@@ -4,8 +4,13 @@ Used by my Zabbix 7.0 implementation
 # Fritzbox 7490
 Probably can be used bij other Fritzboxes as well, checks external IP and traffic
 
+<img width="1714" height="347" alt="image" src="https://github.com/user-attachments/assets/0d57cfde-0e98-405b-a535-2f0093d6304a" />
+
 # Omada ER605
 Used by SNMP, some modifications to the Linux by SNMP template
+
+<img width="1723" height="699" alt="image" src="https://github.com/user-attachments/assets/71039b6d-21c4-4b68-8cbe-c56843efee1a" />
+
 
 # Canary
 A host for use with dump UPS. It checks up to 5 other host preferably connected to the grid (no POE in the Omada system)
