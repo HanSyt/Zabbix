@@ -28,6 +28,60 @@ zabbix_export:
           tags:
             - tag: scope
               value: solar
+        - uuid: 023ab999ab3f456299cfbddf77883f70
+          name: 'Fronius AC Frequency'
+          type: DEPENDENT
+          key: fronius.fac
+          delay: '0'
+          value_type: FLOAT
+          units: Hz
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.FAC.Value
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '50'
+          master_item:
+            key: fronius.solar_master.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: 480478d991b54dc09c7dd8c452ba3ecb
+          name: 'Solar AC Current'
+          type: DEPENDENT
+          key: fronius.iac
+          delay: '0'
+          value_type: FLOAT
+          units: A
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.IAC.Value
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          master_item:
+            key: fronius.solar_master.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: d338a23ced4949cbb7b2c7129043f2f2
+          name: 'Solar DC Current'
+          type: DEPENDENT
+          key: fronius.idc
+          delay: '0'
+          value_type: FLOAT
+          units: A
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.IDC.Value
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          master_item:
+            key: fronius.solar_master.raw
+          tags:
+            - tag: scope
+              value: solar
         - uuid: ab33e89d4cd84941a8ab482ac751c2ef
           name: 'Solar Current Power'
           type: DEPENDENT
@@ -58,6 +112,17 @@ zabbix_export:
           tags:
             - tag: scope
               value: solar
+        - uuid: 208cd37c0e6f42f0bb004567e5b427ae
+          name: 'Fronius Solar Data Raw'
+          type: HTTP_AGENT
+          key: fronius.solar_master.raw
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          url: 'http://{HOST.IP}/solar_api/GetInverterRealtimeData.cgi?Scope=Device&DeviceIndex=1&DataCollection=CommonInverterData'
+          tags:
+            - tag: scope
+              value: solar
         - uuid: 42512e6d5fe9410090edc500f8ee4e6c
           name: 'Solar Total Energy'
           type: DEPENDENT
@@ -72,6 +137,42 @@ zabbix_export:
               error_handler: DISCARD_VALUE
           master_item:
             key: fronius.solar_api.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: 1c0a864cbd9f47798ddf350a8c712acc
+          name: 'Solar AC Voltage'
+          type: DEPENDENT
+          key: fronius.uac
+          delay: '0'
+          value_type: FLOAT
+          units: V
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.UAC.Value
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          master_item:
+            key: fronius.solar_master.raw
+          tags:
+            - tag: scope
+              value: solar
+        - uuid: afc200802022498f906786d36f1616d5
+          name: 'Solar DC Voltage'
+          type: DEPENDENT
+          key: fronius.udc
+          delay: '0'
+          value_type: FLOAT
+          units: V
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Body.Data.UDC.Value
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          master_item:
+            key: fronius.solar_master.raw
           tags:
             - tag: scope
               value: solar
@@ -92,7 +193,26 @@ zabbix_export:
           tags:
             - tag: scope
               value: solar
+      tags:
+        - tag: scope
+          value: solar
   graphs:
+    - uuid: b02828c6cdc54746bc623f69d17478c1
+      name: 'Solar DC Voltage & Current'
+      ymin_type_1: FIXED
+      graph_items:
+        - color: FF0000
+          calc_fnc: MAX
+          item:
+            host: 'Fronius Datalogger'
+            key: fronius.udc
+        - sortorder: '1'
+          color: 0040FF
+          yaxisside: RIGHT
+          calc_fnc: MAX
+          item:
+            host: 'Fronius Datalogger'
+            key: fronius.idc
     - uuid: de0edf22b2c047ab8ef179ce649ecc6c
       name: 'Solar Power & Day Energy'
       ymin_type_1: FIXED
