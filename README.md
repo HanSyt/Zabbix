@@ -28,6 +28,9 @@ Be aware, the template assumes your Inverter is unit [1]. Eventually change the 
 <img width="1047" height="308" alt="image" src="https://github.com/user-attachments/assets/81585fb5-17e0-4995-b3af-7face6135c3e" />
 <img width="1320" height="902" alt="image" src="https://github.com/user-attachments/assets/9cca03cb-915e-4fef-8291-bd826087cf48" />
 
+Added Efficiency Calculation
+<img width="264" height="214" alt="image" src="https://github.com/user-attachments/assets/72427c97-47fe-408e-8e1c-aa430d40339b" />
+
 
 
 # HomeWizard
