@@ -28,11 +28,22 @@ zabbix_export:
           tags:
             - tag: scope
               value: solar
+        - uuid: 70f9ff7424cc43f195c22adf95464200
+          name: 'Solar Inverter Efficiency'
+          type: CALCULATED
+          key: fronius.efficiency
+          value_type: FLOAT
+          units: '%'
+          params: '((last(//fronius.udc) * last(//fronius.idc)) > 0) * (last(//fronius.pac) / max(last(//fronius.udc) * last(//fronius.idc), 0.1)) * 100'
+          tags:
+            - tag: scope
+              value: solar
         - uuid: 023ab999ab3f456299cfbddf77883f70
           name: 'Fronius AC Frequency'
           type: DEPENDENT
           key: fronius.fac
           delay: '0'
+          history: 14d
           value_type: FLOAT
           units: Hz
           preprocessing:
