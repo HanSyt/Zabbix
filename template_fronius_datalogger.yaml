@@ -21,10 +21,10 @@ zabbix_export:
           preprocessing:
             - type: JSONPATH
               parameters:
-                - '$.Body.Data.DAY_ENERGY.Values["1"]'
+                - $.Body.Data.DAY_ENERGY.Value
               error_handler: DISCARD_VALUE
           master_item:
-            key: fronius.solar_api.raw
+            key: fronius.solar_master.raw
           tags:
             - tag: scope
               value: solar
@@ -123,22 +123,11 @@ zabbix_export:
           preprocessing:
             - type: JSONPATH
               parameters:
-                - '$.Body.Data.PAC.Values["1"]'
+                - $.Body.Data.PAC.Value
               error_handler: CUSTOM_VALUE
               error_handler_params: '0'
           master_item:
-            key: fronius.solar_api.raw
-          tags:
-            - tag: scope
-              value: solar
-        - uuid: 68a9ebcb976a44ad9f9b4d91b1af372c
-          name: 'Fronius Solar API Raw'
-          type: HTTP_AGENT
-          key: fronius.solar_api.raw
-          history: '0'
-          value_type: TEXT
-          trends: '0'
-          url: 'http://{HOST.IP}/solar_api/GetInverterRealtimeData.cgi?Scope=System'
+            key: fronius.solar_master.raw
           tags:
             - tag: scope
               value: solar
@@ -149,7 +138,7 @@ zabbix_export:
           history: '0'
           value_type: TEXT
           trends: '0'
-          url: 'http://{HOST.IP}/solar_api/GetInverterRealtimeData.cgi?Scope=Device&DeviceIndex=1&DataCollection=CommonInverterData'
+          url: 'http://{HOST.IP}/solar_api/GetInverterRealtimeData.cgi?Scope=Device&DeviceIndex={$INV.IDX}&DataCollection=CommonInverterData'
           tags:
             - tag: scope
               value: solar
@@ -182,10 +171,10 @@ zabbix_export:
           preprocessing:
             - type: JSONPATH
               parameters:
-                - '$.Body.Data.TOTAL_ENERGY.Values["1"]'
+                - $.Body.Data.TOTAL_ENERGY.Value
               error_handler: DISCARD_VALUE
           master_item:
-            key: fronius.solar_api.raw
+            key: fronius.solar_master.raw
           tags:
             - tag: scope
               value: solar
@@ -235,16 +224,20 @@ zabbix_export:
           preprocessing:
             - type: JSONPATH
               parameters:
-                - '$.Body.Data.YEAR_ENERGY.Values["1"]'
+                - $.Body.Data.YEAR_ENERGY.Value
               error_handler: DISCARD_VALUE
           master_item:
-            key: fronius.solar_api.raw
+            key: fronius.solar_master.raw
           tags:
             - tag: scope
               value: solar
       tags:
         - tag: scope
           value: solar
+      macros:
+        - macro: '{$INV.IDX}'
+          value: '1'
+          description: 'inverter number (jndex)'
       valuemaps:
         - uuid: bb54565b97cd46b3a995c35c273423b1
           name: 'Fronius Error Code'
