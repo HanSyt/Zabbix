@@ -722,9 +722,6 @@ zabbix_export:
                   width: '14'
                   height: '4'
                   fields:
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
                     - type: ITEM
                       name: itemid.0
                       value:
@@ -821,9 +818,6 @@ zabbix_export:
                   width: '14'
                   height: '4'
                   fields:
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
                     - type: ITEM
                       name: itemid.0
                       value:
@@ -1001,9 +995,6 @@ zabbix_export:
                   width: '14'
                   height: '4'
                   fields:
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
                     - type: ITEM
                       name: itemid.0
                       value:
