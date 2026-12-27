@@ -915,13 +915,13 @@ zabbix_export:
                       value: '200'
                     - type: STRING
                       name: thresholds.1.color
-                      value: FFFF00
+                      value: '008000'
                     - type: STRING
                       name: thresholds.1.threshold
-                      value: '320'
+                      value: '350'
                     - type: STRING
                       name: thresholds.2.color
-                      value: FF8000
+                      value: FFFF00
                     - type: STRING
                       name: thresholds.2.threshold
                       value: '500'
