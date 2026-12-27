@@ -90,6 +90,240 @@ zabbix_export:
             - name: SOAPAction
               value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"'
           request_method: POST
+      dashboards:
+        - uuid: aec4cb2453bf4ad38fd17009e8f2100d
+          name: 'Fritz Data'
+          pages:
+            - name: 'Fritz Data'
+              widgets:
+                - type: tophosts
+                  name: 'Fritz Data'
+                  'y': '1'
+                  width: '36'
+                  fields:
+                    - type: INTEGER
+                      name: columns.0.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.0.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.0.data
+                      value: '2'
+                    - type: INTEGER
+                      name: columns.0.decimal_places
+                      value: '2'
+                    - type: STRING
+                      name: columns.0.name
+                      value: Hostname
+                    - type: INTEGER
+                      name: columns.1.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.1.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.1.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.1.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.1.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.1.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.1.item
+                      value: 'Wan External IP'
+                    - type: STRING
+                      name: columns.1.name
+                      value: 'External IP'
+                    - type: INTEGER
+                      name: columns.2.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.2.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.2.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.2.decimal_places
+                      value: '2'
+                    - type: INTEGER
+                      name: columns.2.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.2.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.2.item
+                      value: 'Wan Upload Snelheid'
+                    - type: STRING
+                      name: columns.2.name
+                      value: 'Upload Speed'
+                    - type: INTEGER
+                      name: columns.3.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.3.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.3.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.3.decimal_places
+                      value: '2'
+                    - type: INTEGER
+                      name: columns.3.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.3.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.3.item
+                      value: 'Wan Download Snelheid'
+                    - type: STRING
+                      name: columns.3.name
+                      value: 'Download Speed'
+                    - type: STRING
+                      name: reference
+                      value: FWQWZ
+                - type: gauge
+                  name: 'Download Speed'
+                  'y': '3'
+                  width: '18'
+                  height: '5'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: Fritzbox7490
+                        key: fritzbox.wan.rx
+                    - type: STRING
+                      name: max
+                      value: '1000000000'
+                    - type: STRING
+                      name: min
+                      value: '0'
+                    - type: INTEGER
+                      name: show.0
+                      value: '2'
+                    - type: INTEGER
+                      name: show.1
+                      value: '3'
+                    - type: INTEGER
+                      name: show.2
+                      value: '4'
+                    - type: INTEGER
+                      name: show.3
+                      value: '5'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: 0040FF
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: '008000'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '200000000'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: FF8000
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '600000000'
+                    - type: INTEGER
+                      name: th_show_arc
+                      value: '1'
+                    - type: INTEGER
+                      name: th_show_labels
+                      value: '1'
+                - type: svggraph
+                  'y': '8'
+                  width: '50'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '0'
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Wan Upload Snelheid'
+                    - type: STRING
+                      name: ds.0.items.1
+                      value: 'Wan Download Snelheid'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '0'
+                    - type: STRING
+                      name: reference
+                      value: HOUCS
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                - type: gauge
+                  name: 'Upload Speed'
+                  x: '18'
+                  'y': '3'
+                  width: '18'
+                  height: '5'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: Fritzbox7490
+                        key: fritzbox.wan.tx
+                    - type: STRING
+                      name: max
+                      value: '1000000000'
+                    - type: STRING
+                      name: min
+                      value: '0'
+                    - type: INTEGER
+                      name: show.0
+                      value: '2'
+                    - type: INTEGER
+                      name: show.1
+                      value: '3'
+                    - type: INTEGER
+                      name: show.2
+                      value: '4'
+                    - type: INTEGER
+                      name: show.3
+                      value: '5'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: 0040FF
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: '008000'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '200000000'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: FF8000
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '600000000'
+                    - type: INTEGER
+                      name: th_show_arc
+                      value: '1'
+                    - type: INTEGER
+                      name: th_show_labels
+                      value: '1'
   graphs:
     - uuid: c04bc419eabd435298ce3f7a5369088b
       name: 'Wan Upload and Download'
