@@ -4,7 +4,8 @@ Used by my Zabbix 7.0 implementation
 ## Fritzbox 7490
 Probably can be used bij other Fritzboxes as well, checks external IP and traffic
 
-<img width="1714" height="347" alt="image" src="https://github.com/user-attachments/assets/0d57cfde-0e98-405b-a535-2f0093d6304a" />
+<img width="1462" height="857" alt="image" src="https://github.com/user-attachments/assets/4bcb903c-1595-4c0a-b9fb-d8d84629d4bd" />
+
 
 ## Omada ER605
 Used by SNMP, some modifications to the Linux by SNMP template
