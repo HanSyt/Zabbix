@@ -11,6 +11,92 @@ zabbix_export:
       groups:
         - name: 'Templates/Network devices'
       items:
+        - uuid: 8c2702ab23cf4bb3a56b2e0c0cd80e1d
+          name: 'FritzBox AddonInfos Raw'
+          type: HTTP_AGENT
+          key: fritzbox.wan.addon_infos.raw
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          url: 'http://{HOST.IP}:49000/igdupnp/control/WANCommonIFC1'
+          posts: |
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
+              <s:Body>
+                <u:GetAddonInfos xmlns:u="urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1" />
+              </s:Body>
+            </s:Envelope>
+          headers:
+            - name: Content-Type
+              value: 'text/xml; charset="utf-8"'
+            - name: SOAPAction
+              value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"'
+          request_method: POST
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 2ec1b9608df84ab2b81618696f8eecfa
+          name: 'Total Bytes Received'
+          type: DEPENDENT
+          key: fritzbox.wan.bytes_rx
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewTotalBytesReceived''])'
+          master_item:
+            key: fritzbox.wan.addon_infos.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 42469b7269754402904296df4853aa6c
+          name: 'Total Bytes Sent'
+          type: DEPENDENT
+          key: fritzbox.wan.bytes_tx
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewTotalBytesSent''])'
+          master_item:
+            key: fritzbox.wan.addon_infos.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 53d0cea288cf4d92bc01e9c19a8f14c5
+          name: 'Primary DNS Server'
+          type: DEPENDENT
+          key: fritzbox.wan.dns1
+          delay: '0'
+          value_type: TEXT
+          trends: '0'
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewDNSServer1''])'
+          master_item:
+            key: fritzbox.wan.addon_infos.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 7cac81d93fec4862a4eb7d681259ec2f
+          name: 'Secondary DNS Server'
+          type: DEPENDENT
+          key: fritzbox.wan.dns2
+          delay: '0'
+          value_type: TEXT
+          trends: '0'
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewDNSServer2''])'
+          master_item:
+            key: fritzbox.wan.addon_infos.raw
+          tags:
+            - tag: component
+              value: fritz
         - uuid: 5a6b73d7c51947db81aa8422515e4a06
           name: 'Wan External IP'
           type: HTTP_AGENT
@@ -38,10 +124,93 @@ zabbix_export:
             - name: SOAPAction
               value: '"urn:schemas-upnp-org:service:WANIPConnection:1#GetExternalIPAddress"'
           request_method: POST
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: badd2180ea344532b44c55da72ffa4f1
+          name: 'FritzBox CommonLinkProperties Raw'
+          type: HTTP_AGENT
+          key: fritzbox.wan.link_properties.raw
+          delay: 5m
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          url: 'http://{HOST.IP}:49000/igdupnp/control/WANCommonIFC1'
+          posts: |
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
+              <s:Body>
+                <u:GetCommonLinkProperties xmlns:u="urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1" />
+              </s:Body>
+            </s:Envelope>
+          headers:
+            - name: Content-Type
+              value: 'text/xml; charset="utf-8"'
+            - name: SOAPAction
+              value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetCommonLinkProperties"'
+          request_method: POST
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 527c72b36b864db3b62a9d1be0954ba8
+          name: 'Wan Max Downstream Speed'
+          type: DEPENDENT
+          key: fritzbox.wan.max_rx
+          delay: '0'
+          units: bps
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewLayer1DownstreamMaxBitRate''])'
+          master_item:
+            key: fritzbox.wan.link_properties.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 7eb3fedac6f748678c93dd301c2144a0
+          name: 'Wan Max Upstream Speed'
+          type: DEPENDENT
+          key: fritzbox.wan.max_tx
+          delay: '0'
+          units: bps
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewLayer1UpstreamMaxBitRate''])'
+          master_item:
+            key: fritzbox.wan.link_properties.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 2e95d6ed88114174aff020c2539455b1
+          name: 'Wan Physical Link Status'
+          type: DEPENDENT
+          key: fritzbox.wan.physical_status
+          delay: '0'
+          value_type: TEXT
+          trends: '0'
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewPhysicalLinkStatus''])'
+          master_item:
+            key: fritzbox.wan.link_properties.raw
+          tags:
+            - tag: component
+              value: fritz
+          triggers:
+            - uuid: 5046cf8fbd63489f84e60fbf257e80c2
+              expression: 'last(/Fritzbox7490/fritzbox.wan.physical_status)<>"Up"'
+              name: 'Fritz!Box WAN physical link is down'
+              priority: HIGH
+              tags:
+                - tag: component
+                  value: fritz
         - uuid: f8af0ebdec7e42cb99035d700954f8c4
           name: 'Wan Download Snelheid'
-          type: HTTP_AGENT
+          type: DEPENDENT
           key: fritzbox.wan.rx
+          delay: '0'
           units: bps
           preprocessing:
             - type: XMLPATH
@@ -50,24 +219,67 @@ zabbix_export:
             - type: MULTIPLIER
               parameters:
                 - '8'
-          url: 'http://{HOST.IP}:49000/igdupnp/control/WANCommonIFC1'
+          master_item:
+            key: fritzbox.wan.addon_infos.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: aaa4bcaf5fe849fcbc493e4c52a64d3b
+          name: 'Wan Connection Status'
+          type: DEPENDENT
+          key: fritzbox.wan.status
+          delay: '0'
+          value_type: TEXT
+          trends: '0'
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewConnectionStatus''])'
+          master_item:
+            key: fritzbox.wan.status_info.raw
+          tags:
+            - tag: component
+              value: fritz
+          triggers:
+            - uuid: 78cee13179f34960b6613373c298b378
+              expression: 'last(/Fritzbox7490/fritzbox.wan.status)<>"Connected"'
+              name: 'Fritz!Box WAN connection is not connected'
+              priority: HIGH
+              dependencies:
+                - name: 'Fritz!Box WAN physical link is down'
+                  expression: 'last(/Fritzbox7490/fritzbox.wan.physical_status)<>"Up"'
+              tags:
+                - tag: component
+                  value: fritz
+        - uuid: 15542310ed874ae88962eb448b7a52c1
+          name: 'FritzBox StatusInfo Raw'
+          type: HTTP_AGENT
+          key: fritzbox.wan.status_info.raw
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          url: 'http://{HOST.IP}:49000/igdupnp/control/WANIPConn1'
           posts: |
             <?xml version="1.0" encoding="utf-8"?>
             <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
               <s:Body>
-                <u:GetAddonInfos xmlns:u="urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1" />
+                <u:GetStatusInfo xmlns:u="urn:schemas-upnp-org:service:WANIPConnection:1" />
               </s:Body>
             </s:Envelope>
           headers:
             - name: Content-Type
               value: 'text/xml; charset="utf-8"'
             - name: SOAPAction
-              value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"'
+              value: '"urn:schemas-upnp-org:service:WANIPConnection:1#GetStatusInfo"'
           request_method: POST
+          tags:
+            - tag: component
+              value: fritz
         - uuid: c26e6e805c45491192d47704b5d365fa
           name: 'Wan Upload Snelheid'
-          type: HTTP_AGENT
+          type: DEPENDENT
           key: fritzbox.wan.tx
+          delay: '0'
           units: bps
           preprocessing:
             - type: XMLPATH
@@ -76,20 +288,27 @@ zabbix_export:
             - type: MULTIPLIER
               parameters:
                 - '8'
-          url: 'http://{HOST.IP}:49000/igdupnp/control/WANCommonIFC1'
-          posts: |
-            <?xml version="1.0" encoding="utf-8"?>
-            <s:Envelope xmlns:s="http://xmlsoap.org" s:encodingStyle="http://xmlsoap.org">
-              <s:Body>
-                <u:GetAddonInfos xmlns:u="urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1" />
-              </s:Body>
-            </s:Envelope>
-          headers:
-            - name: Content-Type
-              value: 'text/xml; charset="utf-8"'
-            - name: SOAPAction
-              value: '"urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"'
-          request_method: POST
+          master_item:
+            key: fritzbox.wan.addon_infos.raw
+          tags:
+            - tag: component
+              value: fritz
+        - uuid: 947b8566770c4d1b96341bc7907155ae
+          name: 'Wan Uptime'
+          type: DEPENDENT
+          key: fritzbox.wan.uptime
+          delay: '0'
+          trends: '0'
+          units: uptime
+          preprocessing:
+            - type: XMLPATH
+              parameters:
+                - 'string(//*[local-name()=''NewUptime''])'
+          master_item:
+            key: fritzbox.wan.status_info.raw
+          tags:
+            - tag: component
+              value: fritz
       dashboards:
         - uuid: aec4cb2453bf4ad38fd17009e8f2100d
           name: 'Fritz Data'
@@ -99,7 +318,7 @@ zabbix_export:
                 - type: tophosts
                   name: 'Fritz Data'
                   'y': '1'
-                  width: '36'
+                  width: '51'
                   fields:
                     - type: INTEGER
                       name: columns.0.aggregate_function
@@ -136,10 +355,10 @@ zabbix_export:
                       value: '1'
                     - type: STRING
                       name: columns.1.item
-                      value: 'Wan External IP'
+                      value: 'Wan Physical Link Status'
                     - type: STRING
                       name: columns.1.name
-                      value: 'External IP'
+                      value: Link
                     - type: INTEGER
                       name: columns.2.aggregate_function
                       value: '0'
@@ -151,7 +370,7 @@ zabbix_export:
                       value: '1'
                     - type: INTEGER
                       name: columns.2.decimal_places
-                      value: '2'
+                      value: '0'
                     - type: INTEGER
                       name: columns.2.display
                       value: '1'
@@ -160,10 +379,10 @@ zabbix_export:
                       value: '1'
                     - type: STRING
                       name: columns.2.item
-                      value: 'Wan Upload Snelheid'
+                      value: 'Wan Connection Status'
                     - type: STRING
                       name: columns.2.name
-                      value: 'Upload Speed'
+                      value: Connected
                     - type: INTEGER
                       name: columns.3.aggregate_function
                       value: '0'
@@ -175,7 +394,7 @@ zabbix_export:
                       value: '1'
                     - type: INTEGER
                       name: columns.3.decimal_places
-                      value: '2'
+                      value: '0'
                     - type: INTEGER
                       name: columns.3.display
                       value: '1'
@@ -184,10 +403,130 @@ zabbix_export:
                       value: '1'
                     - type: STRING
                       name: columns.3.item
-                      value: 'Wan Download Snelheid'
+                      value: 'Wan Uptime'
                     - type: STRING
                       name: columns.3.name
+                      value: Since
+                    - type: INTEGER
+                      name: columns.4.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.4.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.4.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.4.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.4.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.4.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.4.item
+                      value: 'Wan External IP'
+                    - type: STRING
+                      name: columns.4.name
+                      value: 'External IP'
+                    - type: INTEGER
+                      name: columns.5.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.5.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.5.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.5.decimal_places
+                      value: '2'
+                    - type: INTEGER
+                      name: columns.5.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.5.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.5.item
+                      value: 'Wan Upload Snelheid'
+                    - type: STRING
+                      name: columns.5.name
+                      value: 'Upload Speed'
+                    - type: INTEGER
+                      name: columns.6.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.6.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.6.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.6.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.6.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.6.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.6.item
+                      value: 'Wan Max Upstream Speed'
+                    - type: STRING
+                      name: columns.6.name
+                      value: 'Max Upstream'
+                    - type: INTEGER
+                      name: columns.7.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.7.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.7.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.7.decimal_places
+                      value: '2'
+                    - type: INTEGER
+                      name: columns.7.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.7.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.7.item
+                      value: 'Wan Download Snelheid'
+                    - type: STRING
+                      name: columns.7.name
                       value: 'Download Speed'
+                    - type: INTEGER
+                      name: columns.8.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.8.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.8.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.8.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.8.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.8.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.8.item
+                      value: 'Wan Max Downstream Speed'
+                    - type: STRING
+                      name: columns.8.name
+                      value: 'Max Downstream'
                     - type: STRING
                       name: reference
                       value: FWQWZ
@@ -249,21 +588,42 @@ zabbix_export:
                   width: '50'
                   height: '5'
                   fields:
+                    - type: INTEGER
+                      name: ds.0.approximation
+                      value: '4'
                     - type: STRING
                       name: ds.0.color
-                      value: FF465C
+                      value: 0040FF
                     - type: INTEGER
                       name: ds.0.fill
                       value: '0'
                     - type: STRING
                       name: ds.0.items.0
                       value: 'Wan Upload Snelheid'
-                    - type: STRING
-                      name: ds.0.items.1
-                      value: 'Wan Download Snelheid'
                     - type: INTEGER
                       name: ds.0.transparency
                       value: '0'
+                    - type: INTEGER
+                      name: ds.1.approximation
+                      value: '4'
+                    - type: STRING
+                      name: ds.1.color
+                      value: FF0000
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '0'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Wan Download Snelheid'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
                     - type: STRING
                       name: reference
                       value: HOUCS
@@ -329,13 +689,13 @@ zabbix_export:
       name: 'Wan Upload and Download'
       graph_items:
         - color: 199C0D
-          calc_fnc: ALL
+          calc_fnc: MAX
           item:
             host: Fritzbox7490
             key: fritzbox.wan.rx
         - sortorder: '1'
           color: 4000FF
-          calc_fnc: ALL
+          calc_fnc: MAX
           item:
             host: Fritzbox7490
             key: fritzbox.wan.tx
