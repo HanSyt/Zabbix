@@ -1,0 +1,644 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 36bff6c29af64692839d077febfc7079
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 5efdad932938404f8c10b6978f98ee19
+      template: 'HP Printer'
+      name: 'HP Printer'
+      description: 'Specific for a HP Multifunctional M234-237'
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: ee5e959f93ef4510947c951211a6f44c
+          name: 'ICMP ping'
+          type: SIMPLE
+          key: icmpping
+          description: |
+            The host accessibility by ICMP ping.
+            
+            0 - ICMP ping fails;
+            1 - ICMP ping successful.
+          tags:
+            - tag: component
+              value: health
+            - tag: component
+              value: network
+          triggers:
+            - uuid: ab2c7f7ef6b5447285eb30eec0993c15
+              expression: 'max(/HP Printer/icmpping,#3)=0'
+              name: 'ICMP Ping: Unavailable by ICMP ping'
+              priority: HIGH
+              description: 'Last three attempts returned timeout. Please check device connectivity.'
+              tags:
+                - tag: scope
+                  value: availability
+                - tag: sla
+                  value: network
+        - uuid: 4d13f7140aba4c45b8462f21308fff2d
+          name: 'ICMP loss'
+          type: SIMPLE
+          key: icmppingloss
+          value_type: FLOAT
+          units: '%'
+          description: 'The percentage of lost packets.'
+          tags:
+            - tag: component
+              value: health
+            - tag: component
+              value: network
+          triggers:
+            - uuid: bfcf1bf4ccad488e886c9d34a749e8f1
+              expression: 'min(/HP Printer/icmppingloss,5m)>{$ICMP_LOSS_WARN} and min(/HP Printer/icmppingloss,5m)<100'
+              name: 'ICMP Ping: High ICMP ping loss'
+              opdata: 'Loss: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'ICMP packets loss detected.'
+              dependencies:
+                - name: 'ICMP Ping: Unavailable by ICMP ping'
+                  expression: 'max(/HP Printer/icmpping,#3)=0'
+              tags:
+                - tag: scope
+                  value: availability
+                - tag: scope
+                  value: performance
+        - uuid: 5317d8618697451f879282fb37d147c0
+          name: 'ICMP response time'
+          type: SIMPLE
+          key: icmppingsec
+          value_type: FLOAT
+          units: s
+          description: 'The ICMP ping response time (in seconds).'
+          tags:
+            - tag: component
+              value: health
+            - tag: component
+              value: network
+          triggers:
+            - uuid: e75c8a4766dc413db55ef61964d05d9e
+              expression: 'avg(/HP Printer/icmppingsec,5m)>{$ICMP_RESPONSE_TIME_WARN}'
+              name: 'ICMP Ping: High ICMP ping response time'
+              opdata: 'Value: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'Average ICMP response time is too high.'
+              dependencies:
+                - name: 'ICMP Ping: High ICMP ping loss'
+                  expression: 'min(/HP Printer/icmppingloss,5m)>{$ICMP_LOSS_WARN} and min(/HP Printer/icmppingloss,5m)<100'
+                - name: 'ICMP Ping: Unavailable by ICMP ping'
+                  expression: 'max(/HP Printer/icmpping,#3)=0'
+              tags:
+                - tag: scope
+                  value: availability
+                - tag: scope
+                  value: performance
+                - tag: sla
+                  value: network
+        - uuid: 7c5913add0ea41e48b5187bd92950d62
+          name: 'Printer Error State'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.25.3.5.1.2.1
+          key: printer.error_state
+          value_type: TEXT
+          trends: '0'
+          preprocessing:
+            - type: STR_REPLACE
+              parameters:
+                - '00'
+                - 'No Error'
+            - type: STR_REPLACE
+              parameters:
+                - '04'
+                - Jammed
+            - type: STR_REPLACE
+              parameters:
+                - '08'
+                - 'Door Open'
+            - type: STR_REPLACE
+              parameters:
+                - '10'
+                - 'No Toner'
+            - type: STR_REPLACE
+              parameters:
+                - '20'
+                - 'Low Toner'
+            - type: STR_REPLACE
+              parameters:
+                - '40'
+                - 'No Paper'
+            - type: STR_REPLACE
+              parameters:
+                - '80'
+                - 'Low Paper'
+          tags:
+            - tag: component
+              value: printer
+          triggers:
+            - uuid: 0558fcd216544746b643eb736c9737df
+              expression: 'find(/HP Printer/printer.error_state,,"like","No Error")=0'
+              name: 'Printer error state: {ITEM.LASTVALUE}'
+              priority: WARNING
+              manual_close: 'YES'
+              dependencies:
+                - name: 'ICMP Ping: Unavailable by ICMP ping'
+                  expression: 'max(/HP Printer/icmpping,#3)=0'
+        - uuid: 6e25b144c13846aba09d836d3676f9f3
+          name: 'Printer Model'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.25.3.2.1.3.1
+          key: printer.model
+          delay: 1h
+          value_type: TEXT
+          trends: '0'
+          inventory_link: TYPE
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 414f88a3e4bf4aa2b29da681f025c68d
+          name: 'Printed Pages Today'
+          type: CALCULATED
+          key: printer.pages.today
+          delay: 5m
+          units: '!pages'
+          params: 'last(//printer.pages.total) - last(//printer.pages.total, #1:now/d)'
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 9d614ffea5b3428d9da0ecc14fc0abd9
+          name: 'Total Printed Pages'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.43.10.2.1.4.1.1
+          key: printer.pages.total
+          delay: 5m
+          units: '!pages'
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 2e79ea13958e455d9b452218f47b5880
+          name: 'Printer Serial Number'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.43.5.1.1.17.1
+          key: printer.serial
+          delay: 1h
+          value_type: TEXT
+          trends: '0'
+          inventory_link: SERIALNO_A
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 8ad35a56de2148fe86b66f5e7aac2ddf
+          name: 'Printer Status'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.25.3.5.1.1.1
+          key: printer.status
+          valuemap:
+            name: 'HP Printer Status'
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 19e0d49229954114b30bf50a9852b7b6
+          name: 'Toner Level'
+          type: SNMP_AGENT
+          snmp_oid: .1.3.6.1.2.1.43.11.1.1.9.1.1
+          key: printer.toner.level
+          delay: 10m
+          units: '%'
+          tags:
+            - tag: component
+              value: printer
+          triggers:
+            - uuid: 05cca7af3d21432092d001bb95752d09
+              expression: 'last(/HP Printer/printer.toner.level)<10'
+              name: 'Toner HP Laser almost empty (< 10%)'
+              priority: WARNING
+              description: 'Toner level te laag'
+        - uuid: 709703f2e2fb47a785d23c30574a7984
+          name: 'Toner Brand'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.43.11.1.1.4.1.1
+          key: printer.toner_brand
+          delay: 1h
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 673785c123e64e6c830d21c613e38cbb
+          name: 'Toner Max Capacity'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.43.11.1.1.8.1.1
+          key: printer.toner_max_capacity
+          delay: 1h
+          tags:
+            - tag: component
+              value: printer
+        - uuid: d8b81b8e654f490b99b276154cdf11e3
+          name: 'Toner Type'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.43.11.1.1.6.1.1
+          key: printer.toner_type
+          delay: 1h
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: printer
+        - uuid: 117d5d21762743aba811f610d7260419
+          name: 'Uptime (network)'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.1.3.0]'
+          key: 'system.net.uptime[sysUpTime.0]'
+          delay: 30s
+          trends: '0'
+          units: uptime
+          description: |
+            MIB: SNMPv2-MIB
+            Time (in hundredths of a second) since the network management portion of the system was last re-initialized.
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 2888ed398ad04dbea1dcf49d5ff4b9bd
+          name: 'SNMP agent availability'
+          type: INTERNAL
+          key: 'zabbix[host,snmp,available]'
+          description: |
+            Availability of SNMP checks on the host. The value of this item corresponds to availability icons in the host list.
+            Possible values:
+            0 - not available
+            1 - available
+            2 - unknown
+          tags:
+            - tag: component
+              value: health
+            - tag: component
+              value: network
+      tags:
+        - tag: component
+          value: printer
+      dashboards:
+        - uuid: 4ca4843ea65d4c3792877d8aca0b6a70
+          name: Printer
+          pages:
+            - widgets:
+                - type: tophosts
+                  name: 'Printer Status'
+                  width: '49'
+                  fields:
+                    - type: INTEGER
+                      name: columns.0.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.0.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.0.data
+                      value: '2'
+                    - type: INTEGER
+                      name: columns.0.decimal_places
+                      value: '2'
+                    - type: STRING
+                      name: columns.0.name
+                      value: Hostname
+                    - type: INTEGER
+                      name: columns.1.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.1.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.1.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.1.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.1.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.1.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.1.item
+                      value: 'Printer Model'
+                    - type: STRING
+                      name: columns.1.name
+                      value: Model
+                    - type: INTEGER
+                      name: columns.2.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.2.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.2.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.2.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.2.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.2.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.2.item
+                      value: 'Printer Serial Number'
+                    - type: STRING
+                      name: columns.2.name
+                      value: Serial
+                    - type: INTEGER
+                      name: columns.3.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.3.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.3.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.3.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.3.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.3.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.3.item
+                      value: 'Printer Status'
+                    - type: STRING
+                      name: columns.3.name
+                      value: Status
+                    - type: INTEGER
+                      name: columns.4.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.4.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.4.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.4.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.4.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.4.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.4.item
+                      value: 'Toner Level'
+                    - type: STRING
+                      name: columns.4.name
+                      value: Toner
+                    - type: INTEGER
+                      name: columns.5.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.5.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.5.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.5.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.5.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.5.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.5.item
+                      value: 'Toner Type'
+                    - type: STRING
+                      name: columns.5.name
+                      value: 'Toner Type'
+                    - type: INTEGER
+                      name: columns.6.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.6.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.6.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.6.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.6.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.6.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.6.item
+                      value: 'Total Printed Pages'
+                    - type: STRING
+                      name: columns.6.name
+                      value: 'Pages total'
+                    - type: INTEGER
+                      name: columns.7.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.7.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.7.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.7.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.7.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.7.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.7.item
+                      value: 'Printed Pages Today'
+                    - type: STRING
+                      name: columns.7.name
+                      value: 'Pages Today'
+                    - type: INTEGER
+                      name: columns.8.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.8.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.8.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.8.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.8.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.8.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.8.item
+                      value: 'Printer Error State'
+                    - type: STRING
+                      name: columns.8.name
+                      value: 'Error State'
+                    - type: INTEGER
+                      name: columns.9.aggregate_function
+                      value: '0'
+                    - type: STRING
+                      name: columns.9.base_color
+                      value: ''
+                    - type: INTEGER
+                      name: columns.9.data
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.9.decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: columns.9.display
+                      value: '1'
+                    - type: INTEGER
+                      name: columns.9.history
+                      value: '1'
+                    - type: STRING
+                      name: columns.9.item
+                      value: 'Uptime (network)'
+                    - type: STRING
+                      name: columns.9.name
+                      value: Uptime
+                    - type: STRING
+                      name: reference
+                      value: GCCZM
+                - type: gauge
+                  name: Toner
+                  'y': '2'
+                  width: '18'
+                  height: '5'
+                  fields:
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'HP Printer'
+                        key: printer.toner.level
+                    - type: STRING
+                      name: max
+                      value: '100'
+                    - type: STRING
+                      name: min
+                      value: '0'
+                    - type: INTEGER
+                      name: show.0
+                      value: '2'
+                    - type: INTEGER
+                      name: show.1
+                      value: '3'
+                    - type: INTEGER
+                      name: show.2
+                      value: '4'
+                    - type: INTEGER
+                      name: show.3
+                      value: '5'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: FF0000
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '5'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: FF8000
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '10'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: FFFF00
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '15'
+                    - type: STRING
+                      name: thresholds.3.color
+                      value: '008000'
+                    - type: STRING
+                      name: thresholds.3.threshold
+                      value: '20'
+                    - type: INTEGER
+                      name: th_show_arc
+                      value: '1'
+                - type: graph
+                  name: 'Pages Printed'
+                  'y': '7'
+                  width: '49'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'HP Printer'
+                        name: 'Pages Printed'
+                    - type: STRING
+                      name: reference
+                      value: IUCOA
+      valuemaps:
+        - uuid: c856588b4a074a0891e6d875047ff818
+          name: 'HP Printer Error State'
+          mappings:
+            - value: '00'
+              newvalue: 'No Error'
+            - value: '04'
+              newvalue: Jammed
+            - value: '08'
+              newvalue: 'Door Open'
+            - value: '10'
+              newvalue: 'No Toner'
+            - value: '20'
+              newvalue: 'Low Toner'
+            - value: '40'
+              newvalue: 'No Paper'
+            - value: '80'
+              newvalue: 'Low Paper'
+        - uuid: d97fbccc94e54be781ba52b159bdfa3e
+          name: 'HP Printer Status'
+          mappings:
+            - value: '1'
+              newvalue: other
+            - value: '2'
+              newvalue: unknown
+            - value: '3'
+              newvalue: 'Idle (Ready)'
+            - value: '4'
+              newvalue: Printing
+            - value: '5'
+              newvalue: Warmup
+  graphs:
+    - uuid: 48d88ccbdae64eaf8e3f73cebc0d64bd
+      name: 'Pages Printed'
+      graph_items:
+        - color: 0040FF
+          calc_fnc: MAX
+          item:
+            host: 'HP Printer'
+            key: printer.pages.today
+        - sortorder: '1'
+          color: FF0000
+          yaxisside: RIGHT
+          calc_fnc: MAX
+          item:
+            host: 'HP Printer'
+            key: printer.pages.total
