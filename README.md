@@ -38,3 +38,8 @@ Added Efficiency Calculation
 These templates have their own repo at:
 https://github.com/HanSyt/HomeWizard 
 <img width="1051" height="732" alt="image" src="https://github.com/user-attachments/assets/36e04e4a-81cd-4e4a-a18e-3a06576a3762" />
+
+## HP MFP M234sdw
+This printer wasn't supported in Zabbix and generic SNMP was not very helpfull. It is SNMP
+
+<img width="1250" height="869" alt="image" src="https://github.com/user-attachments/assets/efbb4295-c648-492d-bcc8-4222751fed01" />
