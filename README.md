@@ -8,7 +8,7 @@ Probably can be used bij other Fritzboxes as well, checks external IP and traffi
 
 
 ## Omada ER605
-Used by SNMP, some modifications to the Linux by SNMP template
+Used by SNMP, works also with EAP (Wifi access points). Probably with switches too, but I do not have switches from TP-Link - Omada. No other templates are necessary and Linux by SNMP can be removed.
 
 <img width="1723" height="699" alt="image" src="https://github.com/user-attachments/assets/71039b6d-21c4-4b68-8cbe-c56843efee1a" />
 
