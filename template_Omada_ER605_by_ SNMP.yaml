@@ -234,18 +234,27 @@ zabbix_export:
           snmp_oid: .1.3.6.1.4.1.2021.10.1.3.1
           key: 'system.cpu.load[percpu,avg1]'
           value_type: FLOAT
+          tags:
+            - tag: component
+              value: cpu
         - uuid: 2144cbfaf2c44369a8f7ec593ff97df0
           name: 'Load average (5m avg)'
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.4.1.2021.10.1.3.2
           key: 'system.cpu.load[percpu,avg5]'
           value_type: FLOAT
+          tags:
+            - tag: component
+              value: cpu
         - uuid: 743d52cbd3cb43c883b822d1a2fc6eb1
           name: 'Load average (15m avg)'
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.4.1.2021.10.1.3.3
           key: 'system.cpu.load[percpu,avg15]'
           value_type: FLOAT
+          tags:
+            - tag: component
+              value: cpu
         - uuid: a3d2f2ee80614445af7c33b2396fbf9f
           name: 'Number of CPUs'
           type: DEPENDENT
@@ -445,6 +454,17 @@ zabbix_export:
               value: memory
             - tag: component
               value: storage
+        - uuid: 79821badf39e4874be129d9a072b5d07
+          name: 'System uptime'
+          type: DEPENDENT
+          key: system.uptime
+          delay: '0'
+          units: uptime
+          master_item:
+            key: 'system.net.uptime[sysUpTime.0]'
+          tags:
+            - tag: component
+              value: system
         - uuid: 010a050df3834d7aa9e441d090914f96
           name: 'Available memory'
           type: CALCULATED
@@ -514,6 +534,16 @@ zabbix_export:
             - type: MULTIPLIER
               parameters:
                 - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 0996346c1978427ab4abd545bf462da6
+          name: 'Available memory in %'
+          type: CALCULATED
+          key: vm.memory.util
+          value_type: FLOAT
+          units: '%'
+          params: 'last(//vm.memory.available[snmp]) / last(//vm.memory.total[memTotalReal.0]) * 100'
           tags:
             - tag: component
               value: memory
